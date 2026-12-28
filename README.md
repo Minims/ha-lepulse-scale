@@ -86,7 +86,7 @@ Das Bluetooth-Protokoll wurde aus einem Mitschnitt der Hersteller-App mit einer 
 
 - Home Assistant **2026.2.0 oder neuer**
 - Ein Bluetooth-Adapter, den Home Assistant nutzen kann, oder ein **ESPHome-Bluetooth-Proxy** mit aktiven Verbindungen in Reichweite der Waage – die Integration muss sich mit der Waage verbinden, das Gewicht steht nicht im Funksignal
-- Eine Lepulse Lescale F4 (FI2016LB)
+- Eine Lepulse Lescale F4 (FI2016LB) oder eine Lescale F4 Pro mit Bluetooth-Name `Lescale F4P` (experimentell)
 
 > [!NOTE]
 > Die Waage braucht einen **aktiven (verbindungsfähigen)** Bluetooth-Proxy oder -Adapter in Reichweite. Manche Display-Boards, die als Proxy arbeiten, hören die Waage zwar, schaffen aber keine Verbindung. Dann hilft ein weiterer Proxy oder Adapter näher an der Waage. Sind mehrere verbindungsfähige Proxys in Reichweite, kommt jeder der Reihe nach an die Reihe (bis zu 8 Versuche); ein Proxy, der sich nie verbinden kann, sollte auf **passiv** gestellt werden. Die Diagnose zeigt Kandidaten, fehlgeschlagene Pfade und den genutzten Proxy der letzten Sitzung.
@@ -151,6 +151,8 @@ Die Protokoll-Fakten stammen aus einem HCI-Mitschnitt der Hersteller-App und wur
 | ⚖️ **Lizenz** | [LICENSE](LICENSE) |
 
 ## English
+
+Experimental support for the Lescale F4 Pro advertising as `Lescale F4P` is based on the FI2019LB-C protocol documented by openScale and tested with simulated BLE sessions. Hardware testing is pending. With **Send user data to the scale** enabled, the F4P receives one profile, selected from the most recent matched weigh-in or the first configured person.
 
 Local Bluetooth integration for the **Lepulse Lescale F4** body scale (ICOMON FI2016LB, Fitdays app family), via a local adapter or ESPHome Bluetooth proxies, no cloud. It provides weight and estimated body composition per person. Every weigh-in is assigned automatically to the person with the closest reference weight (tolerance ±8 kg, weigh-ins under 20 kg ignored); others go to *Last unassigned measurement*. **Close the Fitdays app** before weighing, otherwise it holds the connection and the scale is invisible to Home Assistant. Body values are estimates from published BIA equations, not medical data. Install via HACS as a custom repository (category *Integration*), then add one person per user. The scale needs an active (connectable) Bluetooth proxy or adapter in range; some display boards acting as proxies hear the scale but fail to connect. With several connectable proxies in range the integration gives each a turn (up to 8 attempts); a proxy that never connects should be made passive. Protocol details: [docs/PROTOCOL.md](docs/PROTOCOL.md).
 

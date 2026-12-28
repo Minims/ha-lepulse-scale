@@ -15,7 +15,7 @@
     "abort": {
       "already_configured": "Gerät ist bereits eingerichtet",
       "no_devices_found": "Keine Geräte gefunden",
-      "not_supported": "Dieses Gerät ist keine unterstützte Lescale F4."
+      "not_supported": "Dieses Gerät ist keine unterstützte Lepulse-Waage."
     }
   },
   "options": {

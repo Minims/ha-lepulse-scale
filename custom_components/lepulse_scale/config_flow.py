@@ -18,7 +18,7 @@ from homeassistant.config_entries import (
     OptionsFlow,
     SubentryFlowResult,
 )
-from homeassistant.const import CONF_ADDRESS, CONF_NAME
+from homeassistant.const import CONF_ADDRESS, CONF_MODEL, CONF_NAME
 from homeassistant.core import callback
 from homeassistant.helpers.selector import (
     BooleanSelector,
@@ -42,6 +42,8 @@ from .const import (
     DEFAULT_SEND_USER_DATA,
     DEFAULT_TOLERANCE_KG,
     DOMAIN,
+    F4P_MODEL,
+    F4P_NAME,
     MANUFACTURER_ID,
     MAX_TOLERANCE_KG,
     MIN_TOLERANCE_KG,
@@ -54,8 +56,14 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 
+def _is_f4p(info: BluetoothServiceInfoBleak) -> bool:
+    return (info.name or "").casefold() == F4P_NAME.casefold()
+
+
 def is_supported(info: BluetoothServiceInfoBleak) -> bool:
-    """Return True if the advertisement looks like an F4 scale."""
+    """Return True if the advertisement looks like a supported scale."""
+    if _is_f4p(info):
+        return info.connectable
     if MANUFACTURER_ID not in info.manufacturer_data:
         return False
     # The service UUID may only be in the scan response (passive scanners)
@@ -63,7 +71,8 @@ def is_supported(info: BluetoothServiceInfoBleak) -> bool:
 
 
 def _title(info: BluetoothServiceInfoBleak) -> str:
-    return f"Lescale {info.name or 'F4'} {info.address[-5:].replace(':', '')}"
+    name = F4P_MODEL if _is_f4p(info) else f"Lescale {info.name or 'F4'}"
+    return f"{name} {info.address[-5:].replace(':', '')}"
 
 
 class LepulseScaleConfigFlow(ConfigFlow, domain=DOMAIN):
@@ -132,9 +141,12 @@ class LepulseScaleConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     def _create(self, info: BluetoothServiceInfoBleak) -> ConfigFlowResult:
+        data = {CONF_ADDRESS: info.address}
+        if _is_f4p(info):
+            data[CONF_MODEL] = F4P_MODEL
         return self.async_create_entry(
             title=_title(info),
-            data={CONF_ADDRESS: info.address},
+            data=data,
             options={
                 CONF_TOLERANCE: DEFAULT_TOLERANCE_KG,
                 CONF_SEND_USER_DATA: DEFAULT_SEND_USER_DATA,

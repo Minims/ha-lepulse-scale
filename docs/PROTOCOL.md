@@ -99,6 +99,10 @@ byte-for-byte by `protocol.build_ack/build_user_info/build_user_list`.
 4. after a weigh-in: `A3` -> `B0`, then a new `B1`/`B2` with the new weight
 5. the scale ends the link itself about 10 s later (HCI reason 0x08)
 
+## Lescale F4 Pro variant
+
+Discovery uses the advertised name `Lescale F4P`. The variant shares the FFB0 service, frame format and live/final measurement fields. After acknowledging `A1`, the integration sends a single `BA` frame when sending user data is enabled. Its payload carries the current Unix time, height, and encoded sex and age. The integration mirrors the incoming `0x20` trailer bit on its writes to preserve the scale's kg/lb display setting. [openScale protocol notes for FI2019LB-C](https://github.com/oliexdev/openScale/blob/master/android_app/app/src/main/java/com/health/openscale/core/bluetooth/scales/RunstarR6Handler.kt#L1576)
+
 ## Open questions
 
 * Does the F4 deliver **impedance** without `B1`/`B2`? Every captured session

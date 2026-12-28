@@ -5,7 +5,7 @@ from __future__ import annotations
 from unittest.mock import patch
 
 from homeassistant import config_entries
-from homeassistant.const import CONF_ADDRESS, CONF_NAME
+from homeassistant.const import CONF_ADDRESS, CONF_MODEL, CONF_NAME
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 import pytest
@@ -19,6 +19,8 @@ from custom_components.lepulse_scale.const import (
     CONF_SEX,
     CONF_TOLERANCE,
     DOMAIN,
+    F4P_MODEL,
+    F4P_NAME,
     SEX_FEMALE,
     SUBENTRY_TYPE_PERSON,
 )
@@ -45,6 +47,22 @@ async def test_bluetooth_discovery(hass: HomeAssistant) -> None:
     assert result["data"] == {CONF_ADDRESS: ADDRESS}
     assert result["options"][CONF_TOLERANCE] == 8.0
     assert result["result"].unique_id == ADDRESS
+
+
+async def test_f4p_bluetooth_discovery(hass: HomeAssistant, no_ble_start: None) -> None:
+    info = make_service_info(name=F4P_NAME, uuids=[])
+    info.manufacturer_data.clear()
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_BLUETOOTH}, data=info
+    )
+    assert result["step_id"] == "bluetooth_confirm"
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    await hass.async_block_till_done()
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["title"] == "Lescale F4 Pro EEFF"
+    assert result["data"] == {CONF_ADDRESS: ADDRESS, CONF_MODEL: F4P_MODEL}
+    assert result["result"].unique_id == ADDRESS
+    assert result["result"].runtime_data.client.f4p
 
 
 async def test_bluetooth_discovery_already_configured(

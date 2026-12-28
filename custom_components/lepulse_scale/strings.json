@@ -15,7 +15,7 @@
     "abort": {
       "already_configured": "[%key:common::config_flow::abort::already_configured_device%]",
       "no_devices_found": "[%key:common::config_flow::abort::no_devices_found%]",
-      "not_supported": "This device is not a supported Lescale F4."
+      "not_supported": "This device is not a supported Lepulse scale."
     }
   },
   "options": {

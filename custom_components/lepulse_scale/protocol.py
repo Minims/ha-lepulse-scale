@@ -28,6 +28,7 @@ PAYLOAD_OFFSET = 4
 MAX_PAYLOAD = 15
 CHECKSUM_MASK = 0x1F
 FLAGS_MASK = 0xE0
+F4P_FLAG_POUNDS = 0x20
 WEIGHT_MASK = 0x07FFFF
 
 LIVE_STATE_MEASURING = 0x01
@@ -60,6 +61,7 @@ class FrameType(IntEnum):
     ACK_TO_SCALE = 0xB0
     USER_INFO = 0xB1
     USER_LIST = 0xB2
+    F4P_USER_INFO = 0xBA
 
 
 def checksum(frame: bytes | bytearray) -> int:
@@ -320,6 +322,16 @@ def build_user_list(seq: int, users: list[ScaleUser], flags: int = 0) -> bytes:
         raise ProtocolError(f"at most {MAX_USER_LIST_ENTRIES} users fit into 0xB2")
     payload = bytes((len(users),)) + b"".join(user.encode() for user in users)
     return build_frame(seq, FrameType.USER_LIST, payload, flags)
+
+
+def build_f4p_user_info(seq: int, user: ScaleUser, utc_timestamp: int, flags: int) -> bytes:
+    """Build the F4P clock and single-user profile frame (0xBA)."""
+    height, _, _, sex_age = user.encode()
+    # shortcut: fixed bytes from the documented F4P protocol, adjust if a verified variant differs.
+    payload = (utc_timestamp & 0xFFFFFFFF).to_bytes(4, "big") + bytes(
+        (0x01, 0x4A, 0, 0, 0, 0, height, 0, 0, sex_age, 0x2F)
+    )
+    return build_frame(seq, FrameType.F4P_USER_INFO, payload, flags)
 
 
 class Sequencer:

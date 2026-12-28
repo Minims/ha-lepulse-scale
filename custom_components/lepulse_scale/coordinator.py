@@ -11,7 +11,7 @@ from typing import Any
 
 from homeassistant.components import bluetooth
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import CONF_ADDRESS, CONF_NAME
+from homeassistant.const import CONF_ADDRESS, CONF_MODEL, CONF_NAME
 from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
@@ -42,11 +42,13 @@ from .const import (
     DEFAULT_SEND_USER_DATA,
     DEFAULT_TOLERANCE_KG,
     DOMAIN,
+    F4P_MODEL,
     FAILURES_BEFORE_WARNING,
     IMPEDANCE_MAX,
     IMPEDANCE_MIN,
     MIN_ATTEMPT_SPACING,
     MIN_PERSON_WEIGHT_KG,
+    MODEL,
     POLICY_TICK,
     RETRY_INTERVAL_MAX,
     RETRY_INTERVAL_MIN,
@@ -202,7 +204,8 @@ class LepulseScaleCoordinator(DataUpdateCoordinator[ScaleData]):
             update_interval=None,
         )
         self.address: str = entry.data[CONF_ADDRESS]
-        self.client = LepulseScaleClient(self.address)
+        self.model = entry.data.get(CONF_MODEL, MODEL)
+        self.client = LepulseScaleClient(self.address, f4p=self.model == F4P_MODEL)
         self.policy = ConnectPolicy(
             min_interval=RETRY_INTERVAL_MIN,
             max_interval=RETRY_INTERVAL_MAX,
@@ -234,7 +237,7 @@ class LepulseScaleCoordinator(DataUpdateCoordinator[ScaleData]):
 
     @property
     def send_user_data(self) -> bool:
-        """Whether the 0xB1/0xB2 user frames are sent."""
+        """Whether this scale receives a user profile."""
         return bool(self.config_entry.options.get(CONF_SEND_USER_DATA, DEFAULT_SEND_USER_DATA))
 
     def profile(self, person_id: str | None) -> PersonProfile | None:

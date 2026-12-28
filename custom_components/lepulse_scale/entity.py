@@ -7,7 +7,7 @@ import logging
 from homeassistant.helpers.device_registry import CONNECTION_BLUETOOTH, DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import DOMAIN, MANUFACTURER, MODEL
+from .const import DOMAIN, MANUFACTURER
 from .coordinator import LepulseScaleCoordinator, PersonProfile
 
 _LOGGER = logging.getLogger(__name__)
@@ -27,7 +27,7 @@ class LepulseScaleEntity(CoordinatorEntity[LepulseScaleCoordinator]):
             identifiers={(DOMAIN, address)},
             connections={(CONNECTION_BLUETOOTH, address)},
             manufacturer=MANUFACTURER,
-            model=MODEL,
+            model=coordinator.model,
             name=coordinator.config_entry.title,
         )
 

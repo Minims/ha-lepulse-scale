@@ -10,6 +10,8 @@ _LOGGER = logging.getLogger(__name__)
 DOMAIN: Final = "lepulse_scale"
 MANUFACTURER: Final = "Lepulse / ICOMON"
 MODEL: Final = "Lescale F4 (FI2016LB)"
+F4P_NAME: Final = "Lescale F4P"
+F4P_MODEL: Final = "Lescale F4 Pro"
 
 # BLE identifiers (16-bit UUIDs on the Bluetooth base UUID)
 SERVICE_UUID: Final = "0000ffb0-0000-1000-8000-00805f9b34fb"

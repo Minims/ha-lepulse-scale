@@ -58,7 +58,7 @@ def user_data() -> api.UserData:
     return api.UserData(current=alex, all_users=[alex, sam])
 
 
-async def run(client: FakeClient, data: api.UserData | None = None):
+async def run(client: FakeClient, data: api.UserData | None = None, *, f4p: bool = False):
     live: list[protocol.LiveWeight] = []
     readings: list[protocol.Reading] = []
     with (
@@ -66,7 +66,7 @@ async def run(client: FakeClient, data: api.UserData | None = None):
         patch.object(api, "RESULT_GRACE", 0.05),
         patch.object(api, "IDLE_TIMEOUT", 0.3),
     ):
-        result = await api.LepulseScaleClient(DEVICE.address).async_run_session(
+        result = await api.LepulseScaleClient(DEVICE.address, f4p=f4p).async_run_session(
             DEVICE, user_data=data, on_live=live.append, on_reading=readings.append
         )
     return result, live, readings
@@ -93,6 +93,26 @@ async def test_full_session_acks_and_user_frames() -> None:
     assert result.got_result
     assert result.bad_frames == 1
     assert result.end_reason == "complete"
+    assert client.disconnected
+
+
+@pytest.mark.parametrize("send_profile", [True, False])
+@pytest.mark.parametrize("unit_flag", [0, 0x20])
+async def test_f4p_session(send_profile: bool, unit_flag: int) -> None:
+    info = A1[:-1] + bytes((A1[-1] | unit_flag,))
+    result_frame = A3_FULL[:-1] + bytes((A3_FULL[-1] | unit_flag,))
+    client = FakeClient([info, info, result_frame])
+    with patch.object(api.time, "time", return_value=1_700_000_000):
+        result, _, readings = await run(client, user_data() if send_profile else None, f4p=True)
+
+    types = [frame[3] for frame in client.written]
+    assert types == ([0xB0, 0xBA, 0xB0, 0xB0] if send_profile else [0xB0, 0xB0, 0xB0])
+    assert all(frame[-1] & 0xE0 == unit_flag for frame in client.written)
+    assert all(protocol.is_valid(frame) for frame in client.written)
+    if send_profile:
+        expected = bytes.fromhex("01 10 00 BA 65 53 F1 00 01 4A 00 00 00 00 B9 00 00 AD 2F")
+        assert client.written[1] == expected + bytes((unit_flag | 0x03,))
+    assert result.got_result and readings[0].impedance == 512
     assert client.disconnected
 
 

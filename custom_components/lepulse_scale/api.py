@@ -67,9 +67,10 @@ def utc_offset_minutes() -> int:
 class LepulseScaleClient:
     """Runs one short connection: handshake, collect readings, disconnect."""
 
-    def __init__(self, address: str) -> None:
-        """Store the scale address."""
+    def __init__(self, address: str, *, f4p: bool = False) -> None:
+        """Store the scale address and protocol variant."""
         self.address = address
+        self.f4p = f4p
 
     async def async_run_session(
         self,
@@ -177,8 +178,9 @@ class LepulseScaleClient:
                 _LOGGER.debug("Ignoring frame %s: %s", raw.hex(" "), err)
                 continue
 
+            unit_flag = raw[-1] & protocol.F4P_FLAG_POUNDS if self.f4p else 0
             if protocol.needs_ack(message):
-                await _write(protocol.build_ack(sequencer.next(), message.seq))
+                await _write(protocol.build_ack(sequencer.next(), message.seq, unit_flag))
 
             if isinstance(message, protocol.LiveWeight):
                 if message.grams > 0:
@@ -186,8 +188,9 @@ class LepulseScaleClient:
                     last_activity = loop.time()
                 on_live(message)
             elif isinstance(message, protocol.DeviceInfo):
+                first_device_info = result.device_info is None
                 result.device_info = message.raw
-                if user_data is not None:
+                if user_data is not None and not self.f4p:
                     await _write(
                         protocol.build_user_info(
                             sequencer.next(),
@@ -200,6 +203,12 @@ class LepulseScaleClient:
                         protocol.build_user_list(
                             sequencer.next(),
                             user_data.all_users[: protocol.MAX_USER_LIST_ENTRIES],
+                        )
+                    )
+                elif user_data is not None and first_device_info:
+                    await _write(
+                        protocol.build_f4p_user_info(
+                            sequencer.next(), user_data.current, int(time.time()), unit_flag
                         )
                     )
             elif isinstance(message, protocol.Reading):
