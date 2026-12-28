@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0 - 2026-12-28
+
+### Added
+
+* Experimental support for the Lescale F4 Pro advertising as `Lescale F4P`.
+* The F4 Pro uses its own Bluetooth profile frame and preserves the scale's
+  kg/lb display setting.
+* Simulated Bluetooth tests cover F4 Pro discovery and weigh-ins. Verification
+  on a physical F4 Pro is pending.
+
+For HACS installation, add the fork as a custom repository in the Integration
+category. [Minims/ha-lepulse-scale](https://github.com/Minims/ha-lepulse-scale)
+
 ## 0.1.4 - 2026-11-28
 
 ### Changed
