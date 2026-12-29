@@ -33,14 +33,19 @@ from .conftest import ADDRESS, make_service_info
 NOW = 1_780_000_000.0  # 2026-05-28
 
 
-@pytest.mark.parametrize(("body_timestamp", "expected"), [(NOW, 37.5), (NOW - 60, None)])
-def test_restore_legacy_muscle_percent(body_timestamp: float, expected: float | None) -> None:
+@pytest.mark.parametrize(
+    ("body_timestamp", "weight_kg", "muscle_kg", "expected"),
+    [(NOW, 80, 30, 37.5), (NOW - 60, 80, 30, None), (NOW, 40.06, 40.1, 100.0)],
+)
+def test_restore_legacy_muscle_percent(
+    body_timestamp: float, weight_kg: float, muscle_kg: float, expected: float | None
+) -> None:
     measurement = Measurement.from_dict(
         {
             "timestamp": NOW,
             "body_timestamp": body_timestamp,
-            "weight_kg": 80,
-            "body": {"skeletal_muscle_mass_kg": 30},
+            "weight_kg": weight_kg,
+            "body": {"skeletal_muscle_mass_kg": muscle_kg},
         }
     )
     assert measurement.body is not None

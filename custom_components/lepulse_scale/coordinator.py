@@ -130,7 +130,9 @@ class Measurement:
         ):
             measurement.body = {
                 **measurement.body,
-                "skeletal_muscle_percent": round(muscle_kg / measurement.weight_kg * 100, 1),
+                "skeletal_muscle_percent": min(
+                    round(muscle_kg / measurement.weight_kg * 100, 1), 100.0
+                ),
             }
         return measurement
 
