@@ -25,6 +25,7 @@ def test_male_reference_values() -> None:
     assert result.body_water_percent == pytest.approx(54.5, abs=0.1)
     # Janssen 2000: 0.401*71.302 + 3.825 - 0.071*45 + 5.102 = 34.324
     assert result.skeletal_muscle_mass_kg == pytest.approx(34.3, abs=0.05)
+    assert result.skeletal_muscle_percent == 38.1
     assert result.bone_mass_kg == pytest.approx(3.3, abs=0.05)
     # Katch-McArdle: 370 + 21.6*66.589 = 1808
     assert result.bmr_kcal == pytest.approx(1808, abs=1)
@@ -41,6 +42,7 @@ def test_female_reference_values() -> None:
     assert result.body_water_percent == pytest.approx(54.0, abs=0.1)
     # SMM: 0.401*48.616 - 0.071*40 + 5.102 = 21.757
     assert result.skeletal_muscle_mass_kg == pytest.approx(21.8, abs=0.05)
+    assert result.skeletal_muscle_percent == 36.3
 
 
 @pytest.mark.parametrize(

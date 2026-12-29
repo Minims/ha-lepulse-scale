@@ -109,6 +109,9 @@
       "skeletal_muscle_mass": {
         "name": "Skeletal muscle mass"
       },
+      "skeletal_muscle_percent": {
+        "name": "Skeletal muscle percentage"
+      },
       "bone_mass": {
         "name": "Bone mass"
       },

@@ -35,9 +35,9 @@ async def test_setup_creates_devices_and_sensors(
     devices = dr.async_entries_for_config_entry(dr.async_get(hass), mock_entry.entry_id)
     assert len(devices) == 3  # scale + two persons
     entities = er.async_entries_for_config_entry(er.async_get(hass), mock_entry.entry_id)
-    assert len(entities) == 2 + 2 * 11
+    assert len(entities) == 2 + 2 * 12
     person_entities = [e for e in entities if e.config_subentry_id]
-    assert len(person_entities) == 22
+    assert len(person_entities) == 24
 
     coordinator = mock_entry.runtime_data
     alex = next(p for p in coordinator.profiles if p.name == "Alex")
@@ -51,6 +51,10 @@ async def test_setup_creates_devices_and_sensors(
     fat = hass.states.get(_entity(hass, mock_entry, f"{alex.person_id}_body_fat"))
     assert 5 < float(fat.state) < 50
     assert fat.attributes["body_measured_at"].startswith("2026-05-28")
+    muscle_id = _entity(hass, mock_entry, f"{alex.person_id}_skeletal_muscle_percent")
+    muscle = hass.states.get(muscle_id)
+    assert float(muscle.state) == pytest.approx(37.7)
+    assert muscle.attributes["unit_of_measurement"] == "%"
 
     # Next weigh-in without impedance: weight updates, body fat is kept
     coordinator.async_handle_reading(protocol.Reading(2, 0, 91300, None, None), now=1_780_003_600.0)
@@ -59,6 +63,9 @@ async def test_setup_creates_devices_and_sensors(
     assert float(weight.state) == 91.3
     kept = hass.states.get(_entity(hass, mock_entry, f"{alex.person_id}_body_fat"))
     assert kept.state == fat.state
+    kept_muscle = hass.states.get(muscle_id)
+    assert kept_muscle.state == muscle.state
+    assert kept_muscle.attributes["body_measured_at"] == muscle.attributes["body_measured_at"]
     imp = hass.states.get(_entity(hass, mock_entry, f"{alex.person_id}_impedance"))
     assert imp.state == "unknown"
 

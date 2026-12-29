@@ -43,6 +43,7 @@ class BodyComposition:
     fat_free_mass_kg: float
     body_water_percent: float
     skeletal_muscle_mass_kg: float
+    skeletal_muscle_percent: float
     bone_mass_kg: float
     bmr_kcal: float
 
@@ -97,6 +98,7 @@ def estimate(
         fat_free_mass_kg=round(ffm, 1),
         body_water_percent=round(tbw / weight_kg * 100, 1),
         skeletal_muscle_mass_kg=round(smm, 1),
+        skeletal_muscle_percent=round(smm / weight_kg * 100, 1),
         bone_mass_kg=round(ffm * BONE_FRACTION_OF_FFM, 1),
         bmr_kcal=round(370 + 21.6 * ffm),
     )

@@ -35,7 +35,15 @@ UNIT_KCAL = "kcal"
 PARALLEL_UPDATES = 0
 
 BODY_KEYS = frozenset(
-    {"body_fat", "fat_free_mass", "body_water", "skeletal_muscle_mass", "bone_mass", "bmr"}
+    {
+        "body_fat",
+        "fat_free_mass",
+        "body_water",
+        "skeletal_muscle_mass",
+        "skeletal_muscle_percent",
+        "bone_mass",
+        "bmr",
+    }
 )
 
 
@@ -119,6 +127,14 @@ PERSON_SENSORS: tuple[LepulsePersonSensorDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
         value_fn=_body("skeletal_muscle_mass_kg"),
+    ),
+    LepulsePersonSensorDescription(
+        key="skeletal_muscle_percent",
+        translation_key="skeletal_muscle_percent",
+        native_unit_of_measurement="%",
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        value_fn=_body("skeletal_muscle_percent"),
     ),
     LepulsePersonSensorDescription(
         key="bone_mass",

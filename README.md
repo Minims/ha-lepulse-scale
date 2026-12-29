@@ -58,7 +58,7 @@ Personen legst du als Unter-Einträge der Waage an (*Person hinzufügen*). Jede 
 
 ### ⚖️ Sensoren je Person
 
-Gewicht, Impedanz, Puls, BMI, Körperfett, fettfreie Masse, Körperwasser, Skelettmuskelmasse, Knochenmasse, Grundumsatz und der Zeitpunkt der letzten Messung. Hat eine Messung keine Impedanz (zum Beispiel weil man zu früh abgestiegen ist), werden Gewicht und BMI trotzdem aktualisiert; die übrigen Körperwerte bleiben auf der letzten Messung mit Impedanz stehen. Wann sie gemessen wurden, zeigt das Attribut `body_measured_at`.
+Gewicht, Impedanz, Puls, BMI, Körperfett, fettfreie Masse, Körperwasser, Skelettmuskelmasse (kg und Prozent des Körpergewichts), Knochenmasse, Grundumsatz und der Zeitpunkt der letzten Messung. Hat eine Messung keine Impedanz (zum Beispiel weil man zu früh abgestiegen ist), werden Gewicht und BMI trotzdem aktualisiert; die übrigen Körperwerte bleiben auf der letzten Messung mit Impedanz stehen. Wann sie gemessen wurden, zeigt das Attribut `body_measured_at`.
 
 Am Gerät der Waage selbst gibt es zusätzlich **Live-Gewicht** und **Letzte nicht zugeordnete Messung**.
 

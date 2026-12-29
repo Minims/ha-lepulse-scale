@@ -109,6 +109,9 @@
       "skeletal_muscle_mass": {
         "name": "Skelettmuskelmasse"
       },
+      "skeletal_muscle_percent": {
+        "name": "Skelettmuskelanteil"
+      },
       "bone_mass": {
         "name": "Knochenmasse"
       },

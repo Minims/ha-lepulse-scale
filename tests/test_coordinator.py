@@ -25,12 +25,26 @@ from custom_components.lepulse_scale.const import (
     CONNECT_ATTEMPTS_PER_EXTRA_PATH,
     CONNECT_BUDGET,
 )
-from custom_components.lepulse_scale.coordinator import LepulseScaleCoordinator
+from custom_components.lepulse_scale.coordinator import LepulseScaleCoordinator, Measurement
 from custom_components.lepulse_scale.diagnostics import async_get_config_entry_diagnostics
 
 from .conftest import ADDRESS, make_service_info
 
 NOW = 1_780_000_000.0  # 2026-05-28
+
+
+@pytest.mark.parametrize(("body_timestamp", "expected"), [(NOW, 37.5), (NOW - 60, None)])
+def test_restore_legacy_muscle_percent(body_timestamp: float, expected: float | None) -> None:
+    measurement = Measurement.from_dict(
+        {
+            "timestamp": NOW,
+            "body_timestamp": body_timestamp,
+            "weight_kg": 80,
+            "body": {"skeletal_muscle_mass_kg": 30},
+        }
+    )
+    assert measurement.body is not None
+    assert measurement.body.get("skeletal_muscle_percent") == expected
 
 
 def reading(

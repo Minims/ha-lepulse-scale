@@ -109,7 +109,7 @@ class Measurement:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Measurement:
         """Restore from storage."""
-        return cls(
+        measurement = cls(
             timestamp=float(data["timestamp"]),
             weight_kg=float(data["weight_kg"]),
             impedance=data.get("impedance"),
@@ -120,6 +120,19 @@ class Measurement:
             body=data.get("body"),
             body_timestamp=data.get("body_timestamp"),
         )
+        # An older stored muscle mass can only use the weight from the same weigh-in.
+        if (
+            measurement.body is not None
+            and "skeletal_muscle_percent" not in measurement.body
+            and measurement.body_timestamp == measurement.timestamp
+            and measurement.weight_kg > 0
+            and (muscle_kg := measurement.body.get("skeletal_muscle_mass_kg")) is not None
+        ):
+            measurement.body = {
+                **measurement.body,
+                "skeletal_muscle_percent": round(muscle_kg / measurement.weight_kg * 100, 1),
+            }
+        return measurement
 
 
 @dataclass(slots=True)
