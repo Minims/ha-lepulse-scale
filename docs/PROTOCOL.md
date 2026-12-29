@@ -101,7 +101,13 @@ byte-for-byte by `protocol.build_ack/build_user_info/build_user_list`.
 
 ## Lescale F4 Pro variant
 
+Home Assistant discovered a Lescale F4 Pro labeled `FI2016LB` (hardware variant `FI2019LB`) as `Lescale F4P` and recorded an unassigned weight. Live pulse and impedance on this hardware variant still need verification. The observed firmware-update service uses the UUID `00001530-1212-efde-1523-785feabcd123`.
+
 Discovery uses the advertised name `Lescale F4P`. The variant shares the FFB0 service, frame format and live/final measurement fields. After acknowledging `A1`, the integration sends a single `BA` frame when sending user data is enabled. Its payload carries the current Unix time, height, and encoded sex and age. The integration mirrors the incoming `0x20` trailer bit on its writes to preserve the scale's kg/lb display setting. [openScale protocol notes for FI2019LB-C](https://github.com/oliexdev/openScale/blob/master/android_app/app/src/main/java/com/health/openscale/core/bluetooth/scales/RunstarR6Handler.kt#L1576)
+
+### Checking advertisements over USB
+
+For a dedicated ESP32 DevKit, validate and install the [ESPHome discovery YAML](lescale-f4-pro-discovery.yaml) with ESPHome 2026.12.2 over USB. Open the serial logs, close Fitdays and briefly wake the scale. Look for its Bluetooth address and the `Lescale F4P` name. If the name is absent, repeat the scan close to the ESP32 and check whether any advertisement from the address appears. The verbose serial log includes nearby devices. Share only the details relevant to the scale.
 
 ## Open questions
 

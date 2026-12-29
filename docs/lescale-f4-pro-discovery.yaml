@@ -1,0 +1,16 @@
+esphome:
+  name: lescale-f4-discovery
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+
+logger:
+  level: VERY_VERBOSE
+
+esp32_ble_tracker:
+  scan_parameters:
+    active: true
+    interval: 320ms
+    window: 300ms
