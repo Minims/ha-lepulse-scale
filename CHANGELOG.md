@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 - 2026-12-29
+
+### Added
+
+* A per-person sensor for estimated skeletal muscle as a percentage of body
+  weight. It uses the weight from the same weigh-in as the impedance and keeps
+  that measurement time after a weight-only reading.
+
 ## 0.2.0 - 2026-12-28
 
 ### Added
